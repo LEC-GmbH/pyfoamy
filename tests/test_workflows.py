@@ -149,6 +149,9 @@ class _Live:
 
     set_entry = remove_entry = run
 
+    def log_path(self, command, suffix=""):
+        return self.root / f"log.{command}.{suffix}"
+
 
 @pytest.mark.parametrize("written, valid", [
     ("skewFaces.vtk", True), ("zeroVolumeCells.vtk", False),
@@ -160,4 +163,46 @@ def test_move_mesh_fails_on_a_fatal_set(tmp_path, written, valid):
     assert workflows.move_mesh(
         _Live(tmp_path), 10, 20, 1, write_times=[20],
         fatal_sets=["zeroVolumeCells"],
+    ) is valid
+
+
+def test_check_mesh_records_removal_and_check(tmp_path):
+    assert workflows.check_mesh(
+        _recorder(tmp_path), parallel=True, suffix="mesh",
+    ) is True
+    assert _lines(tmp_path) == [
+        "runApplication -suffix checkMesh.mesh rm -rvf "
+        "postProcessing/checkMesh/constant",
+        "runParallel -suffix mesh checkMesh -constant -time :-1 "
+        "-allTopology -allGeometry -writeSurfaces",
+    ]
+
+
+def test_check_mesh_of_a_time(tmp_path):
+    workflows.check_mesh(_recorder(tmp_path), 2.5)
+    assert _lines(tmp_path)[1] == (
+        "runApplication checkMesh -time 2.5 -allTopology -allGeometry "
+        "-writeSurfaces"
+    )
+
+
+@pytest.mark.parametrize("written, regions, single_region, valid", [
+    ("skewFaces.vtk", 1, True, True),
+    ("zeroVolumeCells.vtk", 1, False, False),
+    ("skewFaces.vtk", 2, False, True),
+    ("skewFaces.vtk", 2, True, False),
+])
+def test_check_mesh_fails_on_a_fatal_set_or_regions(
+    tmp_path, written, regions, single_region, valid,
+):
+    sets = tmp_path / "postProcessing" / "checkMesh" / "constant"
+    sets.mkdir(parents=True)
+    (sets / written).write_text("")
+    star = "*" if regions > 1 else " "
+    (tmp_path / "log.checkMesh.mesh").write_text(
+        f"   {star}Number of regions: {regions}\n"
+    )
+    assert workflows.check_mesh(
+        _Live(tmp_path), fatal_sets=["zeroVolumeCells"],
+        single_region=single_region, suffix="mesh",
     ) is valid

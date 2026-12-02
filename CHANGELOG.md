@@ -5,6 +5,12 @@ minor version can change the API.
 
 ## Unreleased
 
+## 0.4.4 - 2026-12-02
+
+- `workflows.check_mesh()` checks a mesh with every test of `checkMesh`;
+  it is invalid if one of the given sets is written or, optionally, if it
+  has several regions.
+
 ## 0.4.3 - 2026-11-23
 
 - A live `Runner.run()` prints `running <app>`, with the suffix and, in

@@ -5,6 +5,7 @@ recorded as the lines of a script.
 """
 
 from pyfoamy.parsing.timedirs import processor_directories
+from pyfoamy.workflows.mesh_check import check_mesh
 from pyfoamy.workflows.mesh_motion import move_mesh
 from pyfoamy.workflows.parallel import (
     decompose,
@@ -15,6 +16,7 @@ from pyfoamy.workflows.parallel import (
 )
 
 __all__ = [
+    "check_mesh",
     "decompose",
     "mesh_statistics",
     "move_mesh",

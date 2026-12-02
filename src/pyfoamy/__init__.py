@@ -6,7 +6,7 @@ core stack here would burden even `pyfoamy.cantera`/`pyfoamy.pyjac`,
 which are meant to stay lightweight.
 """
 
-__version__ = "0.4.3"
+__version__ = "0.4.4"
 
 __all__ = [
     "Case",

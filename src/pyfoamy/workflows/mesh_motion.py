@@ -4,6 +4,7 @@ from typing import Sequence
 
 from pyfoamy import function_objects as fo
 from pyfoamy.runner import Runner
+from pyfoamy.workflows.mesh_check import SURFACES, written_sets
 
 _CONTROL = "system/controlDict"
 _FUNCTIONS = "system/functions"
@@ -65,7 +66,7 @@ def move_mesh(
         runner.set_entry(_FUNCTIONS, name, function)
 
     checked = [
-        f"postProcessing/checkMesh/{time}" for time in write_times
+        f"{SURFACES}/{time}" for time in write_times
     ] if check_mesh else []
     for directory in checked:
         runner.run("rm", args=["-rvf", directory], suffix=suffix)
@@ -78,11 +79,9 @@ def move_mesh(
     for name in functions:
         runner.remove_entry(_FUNCTIONS, name)
 
-    if runner.mode == "record":
+    if runner.mode == "record" or not check_mesh:
         return True
-    written = {
-        path.stem
-        for directory in checked if (runner.root / directory).is_dir()
-        for path in (runner.root / directory).iterdir()
-    }
+    written = set().union(
+        *(written_sets(runner.root, time) for time in write_times)
+    )
     return not written & set(fatal_sets)
